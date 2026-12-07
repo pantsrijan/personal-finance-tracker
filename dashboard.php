@@ -1,4 +1,6 @@
 <?php
+require 'config.php';
+require_login();
 // Sample data for now; later this will come from MySQL
 $transactions = [
     ['type' => 'income',  'category' => 'Salary',         'amount' => 2000.00],
@@ -41,12 +43,13 @@ $balance = $totalIncome - $totalExpenses;
     <nav>
       <a href="dashboard.php">Dashboard</a>
       <a href="transactions.html">Transactions</a>
-      <a href="login.html">Log out</a>
+      <a href="logout.php">Log out</a>
     </nav>
   </header>
 
   <main class="wide">
-    <h2>October Summary</h2>
+    <h2>Welcome, <?php echo e($_SESSION['username']); ?></h2>
+    <h3>October Summary</h3>
 
     <div class="cards">
       <div class="card">
