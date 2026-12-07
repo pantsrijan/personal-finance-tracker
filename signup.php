@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Create an account for Personal Finance Tracker">
     <title>Sign Up - Personal Finance Tracker</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
     <header>
@@ -68,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <label for="username">Username</label>
             <input type="text" id="username" name="username" value="<?php echo e($username); ?>" required>
+            <div id="username-status" class="status"></div>
 
             <label for="email">Email</label>
             <input type="email" id="email" name="email" value="<?php echo e($email); ?>" required>
@@ -89,6 +90,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p>&copy; 2026 Srijan Pant</p>
     </footer>
 
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=2"></script>
 </body>
 </html>

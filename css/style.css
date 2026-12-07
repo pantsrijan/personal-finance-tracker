@@ -172,3 +172,17 @@ th {
     width: auto;
     margin: 0;
 }
+
+.status {
+    margin: -0.5rem 0 1rem;
+    font-size: 0.9rem;
+    min-height: 1.1rem;
+}
+
+.status.ok {
+    color: #2e7d32;
+}
+
+.status.bad {
+    color: #c0392b;
+}
