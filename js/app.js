@@ -26,7 +26,7 @@ if (chartCanvas) {
             labels: chartLabels,
             datasets: [{
                 data: chartValues,
-                backgroundColor: ["#336699", "#e67e22", "#2e7d32", "#8e44ad", "#95a5a6"]
+                backgroundColor: ["#8c00b3", "#e67e22", "#2e7d32", "#e80aa9", "#c4fbff", "#c0392b", "#03aa89", "#f3d45a", "#0d3358"]
             }]
         }
     });

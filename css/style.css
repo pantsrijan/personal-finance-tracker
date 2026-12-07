@@ -158,3 +158,17 @@ th {
     background: #336699;
     color: white;
 }
+
+.month-form {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.month-form label,
+.month-form input,
+.month-form button {
+    width: auto;
+    margin: 0;
+}

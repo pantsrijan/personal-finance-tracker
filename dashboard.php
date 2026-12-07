@@ -1,33 +1,47 @@
 <?php
 require 'config.php';
 require_login();
-// Sample data for now; later this will come from MySQL
-$transactions = [
-    ['type' => 'income',  'category' => 'Salary',         'amount' => 2000.00],
-    ['type' => 'income',  'category' => 'Freelance',      'amount' => 400.00],
-    ['type' => 'expense', 'category' => 'Rent',           'amount' => 700.00],
-    ['type' => 'expense', 'category' => 'Food',           'amount' => 200.00],
-    ['type' => 'expense', 'category' => 'Food',           'amount' => 150.00],
-    ['type' => 'expense', 'category' => 'Transportation', 'amount' => 120.00],
-    ['type' => 'expense', 'category' => 'Entertainment',  'amount' => 95.00],
-    ['type' => 'expense', 'category' => 'Other',          'amount' => 110.50],
-];
+$uid = $_SESSION['user_id'];
 
+$month = $_GET['month'] ?? date('Y-m');
+if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
+    $month = date('Y-m');
+}
+$monthStart = $month . '-01';
+$monthEnd   = date('Y-m-t', strtotime($monthStart));
+$monthLabel = date('F Y', strtotime($monthStart));
+
+// Income and expense totals for this month
 $totalIncome = 0;
 $totalExpenses = 0;
-$byCategory = [];
-
-foreach ($transactions as $t) {
-    if ($t['type'] === 'income') {
-        $totalIncome += $t['amount'];
-    } else {
-        $totalExpenses += $t['amount'];
-        $byCategory[$t['category']] = ($byCategory[$t['category']] ?? 0) + $t['amount'];
-    }
+$stmt = $conn->prepare("SELECT type, SUM(amount) AS total FROM transactions WHERE user_id = ? AND transaction_date BETWEEN ? AND ? GROUP BY type");
+$stmt->bind_param("iss", $uid, $monthStart, $monthEnd);
+$stmt->execute();
+$res = $stmt->get_result();
+while ($r = $res->fetch_assoc()) {
+    if ($r['type'] === 'income') $totalIncome = (float)$r['total'];
+    else $totalExpenses = (float)$r['total'];
 }
+$stmt->close();
+
+// Expenses grouped by category (JOIN)
+$byCategory = [];
+$stmt = $conn->prepare("SELECT COALESCE(c.name, 'Uncategorized') AS name, SUM(t.amount) AS total
+                        FROM transactions t
+                        LEFT JOIN categories c ON c.id = t.category_id
+                        WHERE t.user_id = ? AND t.type = 'expense' AND t.transaction_date BETWEEN ? AND ?
+                        GROUP BY c.name ORDER BY total DESC");
+$stmt->bind_param("iss", $uid, $monthStart, $monthEnd);
+$stmt->execute();
+$res = $stmt->get_result();
+while ($r = $res->fetch_assoc()) {
+    $byCategory[$r['name']] = (float)$r['total'];
+}
+$stmt->close();
 
 $balance = $totalIncome - $totalExpenses;
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,14 +56,19 @@ $balance = $totalIncome - $totalExpenses;
     <h1>Personal Finance Tracker</h1>
     <nav>
       <a href="dashboard.php">Dashboard</a>
-      <a href="transactions.html">Transactions</a>
+      <a href="transactions.php">Transactions</a>
       <a href="logout.php">Log out</a>
     </nav>
   </header>
 
   <main class="wide">
     <h2>Welcome, <?php echo e($_SESSION['username']); ?></h2>
-    <h3>October Summary</h3>
+    <h3><?php echo e($monthLabel); ?> Summary</h3>
+    <form method="get" action="dashboard.php" class="month-form">
+      <label for="month">Month</label>
+      <input type="month" id="month" name="month" value="<?php echo e($month); ?>">
+      <button type="submit">View</button>
+    </form>
 
     <div class="cards">
       <div class="card">
@@ -70,6 +89,10 @@ $balance = $totalIncome - $totalExpenses;
     <div class="chart-box">
       <canvas id="spending-chart"></canvas>
     </div>
+    <?php if (!$byCategory): ?>
+      <p>No expenses recorded this month yet.</p>
+    <?php endif; ?>
+
   </main>
 
   <footer>

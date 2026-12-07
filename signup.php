@@ -25,12 +25,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->close();
     }
 
-    if (!$errors) {
+        if (!$errors) {
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $stmt = $conn->prepare("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)");
         $stmt->bind_param("sss", $username, $email, $hash);
         $stmt->execute();
+        $newId = $conn->insert_id;
         $stmt->close();
+
+        // Default categories for the new user
+        $defaults = ['Salary', 'Freelance', 'Rent', 'Food', 'Transportation', 'Entertainment', 'Shopping', 'Other'];
+        $cat = $conn->prepare("INSERT INTO categories (user_id, name) VALUES (?, ?)");
+        foreach ($defaults as $name) {
+            $cat->bind_param("is", $newId, $name);
+            $cat->execute();
+        }
+        $cat->close();
+
         header("Location: login.php?registered=1");
         exit;
     }
