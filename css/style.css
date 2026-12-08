@@ -186,3 +186,26 @@ th {
 .status.bad {
     color: #c0392b;
 }
+
+.success {
+    color: #2e7d32;
+    margin-bottom: 1rem;
+}
+
+.btn-small {
+    width: auto;
+    padding: 0.25rem 0.6rem;
+    margin-left: 0.5rem;
+}
+
+.btn-danger {
+    background: #c0392b;
+}
+
+.btn-danger:hover {
+    background: #a53125;
+}
+
+.inline-delete {
+    display: inline;
+}
