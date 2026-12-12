@@ -18,7 +18,7 @@ if (empty($_SESSION['user_id'])) {
 }
 $uid = $_SESSION['user_id'];
 
-// ---- GET one transaction: api/transactions.php?id=5 ----
+// ---- GET one transaction: ----
 if (isset($_GET['id'])) {
     $id = (int)$_GET['id'];
     $stmt = $conn->prepare("SELECT t.id, t.type, t.amount, t.description, t.transaction_date AS date, c.name AS category
@@ -41,7 +41,7 @@ if (isset($_GET['id'])) {
     exit;
 }
 
-// ---- GET the list: optional ?from=YYYY-MM-DD&to=YYYY-MM-DD ----
+
 $from = $_GET['from'] ?? '';
 $to   = $_GET['to'] ?? '';
 
